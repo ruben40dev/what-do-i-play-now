@@ -77,18 +77,44 @@ function scoreSingleGame(
     }
   }
 
-  const maxSpecPoints = answers.specs === 'light' ? 8 : 6
-  if (answers.specs === 'light') {
+  const maxSpecPoints =
+    answers.specs === 'modest'
+      ? 10
+      : answers.specs === 'portable'
+        ? 9
+        : answers.specs === 'balanced'
+          ? 7
+          : 9
+
+  if (answers.specs === 'modest') {
     if (game.specs === 'light') {
-      score += 8
+      score += 10
       if (reasons.length < 3) {
-        reasons.push('Ligero · ideal en portátil o Deck')
+        reasons.push('Ligero · fluido en equipo modesto')
       }
     } else {
-      score -= 26
+      score -= 30
     }
+  } else if (answers.specs === 'portable') {
+    if (game.specs === 'light') {
+      score += 9
+      if (reasons.length < 3) {
+        reasons.push('Ideal en portátil o Steam Deck')
+      }
+    } else {
+      score -= 10
+    }
+  } else if (answers.specs === 'balanced') {
+    score += 7
   } else {
-    score += 6
+    if (game.specs === 'standard') {
+      score += 9
+      if (reasons.length < 3) {
+        reasons.push('Aprovecha un equipo de calidad')
+      }
+    } else {
+      score += 6
+    }
   }
 
   const maxPossible = 30 + 32 + 16 + 12 + maxGenrePoints + maxSpecPoints

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion } from 'motion/react'
 import { ArrowRight, LayoutGrid } from 'lucide-react'
 import { GAMES } from '../data/games'
+import { CATALOG_MILESTONE_LABEL } from '../engine/labels'
 import { GameCover } from './GameCover'
 
 interface IntroLandingProps {
@@ -78,7 +79,7 @@ export function IntroLanding({
             transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
             className="font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-zinc-400"
           >
-            Motor de afinidad · {GAMES.length} títulos curados de Steam
+            Motor de afinidad · {CATALOG_MILESTONE_LABEL} títulos de Steam
           </motion.p>
 
           <motion.h1

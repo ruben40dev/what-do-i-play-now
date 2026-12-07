@@ -1,3 +1,4 @@
+import { GAMES } from '../data/games'
 import type {
   DifficultyLevel,
   GenreCluster,
@@ -7,6 +8,8 @@ import type {
   SocialMode,
   SpecTier,
 } from '../types/game'
+
+export const CATALOG_MILESTONE_LABEL = `+${Math.floor(GAMES.length / 100) * 100}`
 
 export const MOOD_SHORT_LABELS: Record<MoodId, string> = {
   action: 'Adrenalina',
@@ -73,8 +76,10 @@ export const GENRE_SHORT_LABELS: Record<GenreCluster, string> = {
 }
 
 export const SPEC_SHORT_LABELS: Record<SpecTier, string> = {
-  light: 'Portátil / Steam Deck',
-  standard: 'PC / Consola actual',
+  modest: 'Equipo modesto',
+  portable: 'Portátil / Deck',
+  balanced: 'Equipo equilibrado',
+  high: 'De calidad / Gama alta',
 }
 
 export function formatGenresSummary(genres: GenreCluster[]): string {

@@ -21,7 +21,9 @@ export type GenreCluster =
   | 'horror'
   | 'any'
 
-export type SpecTier = 'light' | 'standard'
+export type GameSpecTier = 'light' | 'standard'
+
+export type SpecTier = 'modest' | 'portable' | 'balanced' | 'high'
 
 export interface QuizAnswers {
   mood: MoodId
@@ -52,7 +54,7 @@ export interface GameItem {
   social: SocialMode[]
   difficulty: DifficultyLevel
   genres: Exclude<GenreCluster, 'any'>[]
-  specs: SpecTier
+  specs: GameSpecTier
   sessionLabel: string
   tags: string[]
   synopsis: string

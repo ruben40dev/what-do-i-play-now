@@ -11,7 +11,11 @@ import {
   X,
 } from 'lucide-react'
 import { GAMES } from '../data/games'
-import { GENRE_SHORT_LABELS, SOCIAL_SHORT_LABELS } from '../engine/labels'
+import {
+  CATALOG_MILESTONE_LABEL,
+  GENRE_SHORT_LABELS,
+  SOCIAL_SHORT_LABELS,
+} from '../engine/labels'
 import { getSteamStoreUrl } from '../engine/recommend'
 import type { GenreCluster, SocialMode } from '../types/game'
 import { GameCover } from './GameCover'
@@ -133,8 +137,8 @@ export function CatalogView({
           </h1>
           <p className="mt-1 font-mono text-xs text-zinc-400">
             {filteredGames.length === GAMES.length
-              ? `${GAMES.length} títulos curados de Steam`
-              : `${filteredGames.length} de ${GAMES.length} títulos coinciden con tu filtro`}
+              ? `${CATALOG_MILESTONE_LABEL} títulos de Steam en catálogo`
+              : `${filteredGames.length} títulos coinciden con tu filtro`}
           </p>
         </div>
 
@@ -161,7 +165,7 @@ export function CatalogView({
                 setSearch(e.target.value)
                 setVisibleCount(PAGE_SIZE)
               }}
-              placeholder={`Buscar entre ${GAMES.length} juegos por título, estudio o etiqueta...`}
+              placeholder={`Buscar entre ${CATALOG_MILESTONE_LABEL} juegos por título, estudio o etiqueta...`}
               className="w-full rounded-xl border border-white/12 bg-[#11131A] py-2.5 pl-10 pr-9 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-[#FF5436]"
             />
             {search && (
@@ -403,7 +407,7 @@ export function CatalogView({
                 onClick={() => setVisibleCount(filteredGames.length)}
                 className="rounded-xl border border-white/10 px-4 py-3 text-xs font-semibold text-zinc-400 transition hover:text-white"
               >
-                Ver todos ({filteredGames.length})
+                Ver todos
               </button>
             </div>
           )}

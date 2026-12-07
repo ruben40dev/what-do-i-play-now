@@ -1,13 +1,15 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, MotionConfig } from 'motion/react'
-import { CheckCircle2, Sparkles } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { GAMES } from './data/games'
+import { CATALOG_MILESTONE_LABEL } from './engine/labels'
 import { getTopRecommendations } from './engine/recommend'
 import type { DraftQuizAnswers, QuizAnswers } from './types/game'
 import { Header } from './components/Header'
 import { IntroLanding } from './components/IntroLanding'
 import { CatalogView } from './components/CatalogView'
 import { QuizWizard } from './components/QuizWizard'
+import { AnalyzingView } from './components/AnalyzingView'
 import { ResultsView } from './components/ResultsView'
 import { SavedDrawer } from './components/SavedDrawer'
 import { SmoothCursor } from './components/SmoothCursor'
@@ -18,7 +20,7 @@ const DEFAULT_ANSWERS: QuizAnswers = {
   social: 'solo',
   difficulty: 'balanced',
   genres: ['any'],
-  specs: 'standard',
+  specs: 'balanced',
 }
 
 const EMPTY_DRAFT_ANSWERS: DraftQuizAnswers = {
@@ -120,7 +122,7 @@ export default function App() {
     analyzeTimerRef.current = window.setTimeout(() => {
       analyzeTimerRef.current = null
       setView('results')
-    }, 460)
+    }, 2150)
   }
 
   const handleToggleSave = (gameId: string) => {
@@ -228,7 +230,6 @@ export default function App() {
                     setDraftAnswers((prev) => ({ ...prev, ...patch }))
                   }
                   onComplete={handleCompleteQuiz}
-                  onCancelHome={handleResetHome}
                   onBackToResults={() => {
                     setIsEditingFromResults(false)
                     setView('results')
@@ -241,25 +242,13 @@ export default function App() {
             {view === 'analyzing' && (
               <motion.div
                 key="analyzing-view"
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={{ opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.2 }}
-                className="print:hidden mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center"
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="print:hidden"
               >
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
-                  className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-[#11131A] text-[#FF5436]"
-                >
-                  <Sparkles className="h-5 w-5" />
-                </motion.div>
-                <h2 className="mt-5 text-xl font-bold tracking-tight text-white">
-                  Calibrando tu Top 5...
-                </h2>
-                <p className="mt-1.5 font-mono text-xs text-zinc-400">
-                  Evaluando {GAMES.length} títulos de Steam
-                </p>
+                <AnalyzingView answers={answers} />
               </motion.div>
             )}
 
@@ -303,7 +292,7 @@ export default function App() {
               <strong className="font-semibold text-zinc-300">
                 What Should I Play Now?
               </strong>{' '}
-              · {GAMES.length} títulos
+              · {CATALOG_MILESTONE_LABEL} títulos
             </span>
             <span>
               Desarrollado por{' '}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import {
   ArrowLeft,
@@ -10,6 +10,8 @@ import {
   Cpu,
   Feather,
   Flame,
+  Gamepad2,
+  Gauge,
   Ghost,
   Hourglass,
   Laptop,
@@ -43,7 +45,6 @@ interface QuizWizardProps {
   onStepChange: (step: number) => void
   onUpdateAnswers: (patch: Partial<DraftQuizAnswers>) => void
   onComplete: (finalAnswers: QuizAnswers) => void
-  onCancelHome: () => void
   onBackToResults?: () => void
 }
 
@@ -186,15 +187,27 @@ const SPEC_OPTIONS: Array<{
   icon: typeof Laptop
 }> = [
   {
-    id: 'light',
-    label: 'PC modesto / Portátil / Steam Deck',
-    hint: 'Prioriza juegos ligeros y muy fluidos',
+    id: 'modest',
+    label: 'Modesto',
+    hint: 'Portátil sencillo, gráfica integrada o PC veterano · Prioriza títulos ligeros y muy fluidos',
     icon: Laptop,
   },
   {
-    id: 'standard',
-    label: 'PC Gaming / Consola actual',
-    hint: 'Sin límites gráficos: cualquier título vale',
+    id: 'portable',
+    label: 'Portátil gaming o Steam Deck',
+    hint: 'Pensado para jugar cómodo en portátil, Deck o consola de mano con buen rendimiento',
+    icon: Gamepad2,
+  },
+  {
+    id: 'balanced',
+    label: 'Equilibrado',
+    hint: 'PC de gama media actual · Mueve prácticamente todo con soltura y buena calidad',
+    icon: Gauge,
+  },
+  {
+    id: 'high',
+    label: 'De calidad / Gama alta',
+    hint: 'PC potente con gráfica dedicada · Sin techo gráfico: disfruta hasta de lo más exigente',
     icon: Cpu,
   },
 ]
@@ -222,12 +235,13 @@ function StudioOptionTile({
   return (
     <motion.button
       type="button"
-      whileTap={{ scale: 0.99 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
       onClick={onSelect}
       aria-pressed={selected}
-      className={`group relative flex w-full items-start justify-between gap-4 rounded-xl border p-4 text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5436] ${
+      className={`group relative flex min-h-[44px] w-full touch-manipulation items-start justify-between gap-4 rounded-xl border p-4 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5436] ${
         selected
-          ? 'border-[#FF5436] bg-[#FF5436]/[0.09] shadow-[0_0_0_1px_rgba(255,84,54,0.3)]'
+          ? 'border-[#FF5436] bg-[#FF5436]/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,84,54,0.32)]'
           : 'border-white/[0.09] bg-[#11131A] hover:border-white/25 hover:bg-[#161923]'
       }`}
     >
@@ -298,31 +312,11 @@ export function QuizWizard({
   onStepChange,
   onUpdateAnswers,
   onComplete,
-  onCancelHome,
   onBackToResults,
 }: QuizWizardProps) {
   const canProceed = isStepValid(step, answers)
   const canFinishAnytime = areAllStepsValid(answers)
-  const autoAdvanceRef = useRef<number | null>(null)
   const [genreHint, setGenreHint] = useState<string | null>(null)
-
-  const clearPendingAdvance = () => {
-    if (autoAdvanceRef.current !== null) {
-      window.clearTimeout(autoAdvanceRef.current)
-      autoAdvanceRef.current = null
-    }
-  }
-
-  useEffect(() => clearPendingAdvance, [step])
-
-  const selectAndAdvance = (patch: Partial<DraftQuizAnswers>) => {
-    onUpdateAnswers(patch)
-    clearPendingAdvance()
-    if (isEditingFromResults || step >= TOTAL_STEPS - 1) return
-    autoAdvanceRef.current = window.setTimeout(() => {
-      onStepChange(step + 1)
-    }, 190)
-  }
 
   const toggleGenre = (genre: GenreCluster) => {
     if (genre === 'any') {
@@ -348,14 +342,12 @@ export function QuizWizard({
   }
 
   const submitFinal = () => {
-    clearPendingAdvance()
     if (areAllStepsValid(answers)) {
       onComplete(answers)
     }
   }
 
   const handleNext = () => {
-    clearPendingAdvance()
     if (!canProceed) return
     if (step < TOTAL_STEPS - 1) {
       onStepChange(step + 1)
@@ -365,11 +357,8 @@ export function QuizWizard({
   }
 
   const handlePrev = () => {
-    clearPendingAdvance()
     if (step > 0) {
       onStepChange(step - 1)
-    } else {
-      onCancelHome()
     }
   }
 
@@ -385,13 +374,13 @@ export function QuizWizard({
       if (/^[1-7]$/.test(e.key)) {
         const index = Number(e.key) - 1
         if (step === 0 && MOOD_OPTIONS[index]) {
-          selectAndAdvance({ mood: MOOD_OPTIONS[index].id })
+          onUpdateAnswers({ mood: MOOD_OPTIONS[index].id })
         } else if (step === 1 && SESSION_OPTIONS[index]) {
-          selectAndAdvance({ session: SESSION_OPTIONS[index].id })
+          onUpdateAnswers({ session: SESSION_OPTIONS[index].id })
         } else if (step === 2 && SOCIAL_OPTIONS[index]) {
-          selectAndAdvance({ social: SOCIAL_OPTIONS[index].id })
+          onUpdateAnswers({ social: SOCIAL_OPTIONS[index].id })
         } else if (step === 3 && DIFFICULTY_OPTIONS[index]) {
-          selectAndAdvance({ difficulty: DIFFICULTY_OPTIONS[index].id })
+          onUpdateAnswers({ difficulty: DIFFICULTY_OPTIONS[index].id })
         } else if (step === 4 && GENRE_OPTIONS[index]) {
           toggleGenre(GENRE_OPTIONS[index].id)
         } else if (step === 5 && SPEC_OPTIONS[index]) {
@@ -401,10 +390,8 @@ export function QuizWizard({
       }
 
       if (e.key === 'ArrowLeft' && step > 0) {
-        clearPendingAdvance()
         onStepChange(step - 1)
       } else if (e.key === 'ArrowRight' && !insideInteractive && isStepValid(step, answers)) {
-        clearPendingAdvance()
         if (step < TOTAL_STEPS - 1) {
           onStepChange(step + 1)
         }
@@ -413,7 +400,6 @@ export function QuizWizard({
         !insideInteractive &&
         isStepValid(step, answers)
       ) {
-        clearPendingAdvance()
         if (step < TOTAL_STEPS - 1) {
           onStepChange(step + 1)
         } else if (areAllStepsValid(answers)) {
@@ -431,7 +417,7 @@ export function QuizWizard({
     <section className="print:hidden mx-auto flex w-full max-w-3xl flex-col px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 font-mono text-xs">
-          <span className="font-semibold text-[#FF5436]">
+          <span className="tabular-nums font-semibold text-[#FF5436]">
             {String(step + 1).padStart(2, '0')} / {String(TOTAL_STEPS).padStart(2, '0')}
           </span>
           <span className="text-zinc-500">·</span>
@@ -440,24 +426,16 @@ export function QuizWizard({
           </span>
         </div>
 
-        <div className="flex items-center gap-3">
-          {isEditingFromResults && onBackToResults && (
-            <button
-              type="button"
-              onClick={() => {
-                clearPendingAdvance()
-                onBackToResults()
-              }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-white/30 hover:text-white"
-            >
-              <ArrowLeft className="h-3 w-3" />
-              Volver al Top 5
-            </button>
-          )}
-          <span className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500 sm:inline">
-            Teclas 1–6 para elegir
-          </span>
-        </div>
+        {isEditingFromResults && onBackToResults && (
+          <button
+            type="button"
+            onClick={onBackToResults}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-white/30 hover:text-white"
+          >
+            <ArrowLeft className="h-3 w-3" />
+            Volver al Top 5
+          </button>
+        )}
       </div>
 
       {/* Progreso segmentado estilo Linear/Figma */}
@@ -477,7 +455,6 @@ export function QuizWizard({
               disabled={!canJump && !isCurrent}
               onClick={() => {
                 if (!canJump) return
-                clearPendingAdvance()
                 onStepChange(idx)
               }}
               title={STEP_LABELS[idx]}
@@ -510,7 +487,7 @@ export function QuizWizard({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 ¿Qué te apetece jugar hoy?
@@ -528,7 +505,7 @@ export function QuizWizard({
                     hint={option.hint}
                     icon={option.icon}
                     selected={answers.mood === option.id}
-                    onSelect={() => selectAndAdvance({ mood: option.id })}
+                    onSelect={() => onUpdateAnswers({ mood: option.id })}
                   />
                 ))}
               </div>
@@ -541,7 +518,7 @@ export function QuizWizard({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 ¿Cuánto tiempo tienes para jugar?
@@ -559,7 +536,7 @@ export function QuizWizard({
                     hint={option.hint}
                     icon={option.icon}
                     selected={answers.session === option.id}
-                    onSelect={() => selectAndAdvance({ session: option.id })}
+                    onSelect={() => onUpdateAnswers({ session: option.id })}
                   />
                 ))}
               </div>
@@ -572,7 +549,7 @@ export function QuizWizard({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 ¿Cómo prefieres jugar?
@@ -590,7 +567,7 @@ export function QuizWizard({
                     hint={option.hint}
                     icon={option.icon}
                     selected={answers.social === option.id}
-                    onSelect={() => selectAndAdvance({ social: option.id })}
+                    onSelect={() => onUpdateAnswers({ social: option.id })}
                   />
                 ))}
               </div>
@@ -603,7 +580,7 @@ export function QuizWizard({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 ¿Qué nivel de reto buscas?
@@ -621,7 +598,7 @@ export function QuizWizard({
                     hint={option.hint}
                     icon={option.icon}
                     selected={answers.difficulty === option.id}
-                    onSelect={() => selectAndAdvance({ difficulty: option.id })}
+                    onSelect={() => onUpdateAnswers({ difficulty: option.id })}
                   />
                 ))}
               </div>
@@ -634,13 +611,13 @@ export function QuizWizard({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   ¿Qué géneros te llaman más?
                 </h2>
-                <span className="font-mono text-xs font-semibold text-[#FF5436]">
+                <span className="tabular-nums font-mono text-xs font-semibold text-[#FF5436]">
                   {activeGenres.length === 0
                     ? 'SIN FILTRO'
                     : `${activeGenres.length}/2 ELEGIDOS`}
@@ -654,12 +631,14 @@ export function QuizWizard({
                 {GENRE_OPTIONS.map((option, idx) => {
                   const active = answers.genres.includes(option.id)
                   return (
-                    <button
+                    <motion.button
                       key={option.id}
                       type="button"
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ type: 'spring', stiffness: 450, damping: 30 }}
                       onClick={() => toggleGenre(option.id)}
                       aria-pressed={active}
-                      className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5436] ${
+                      className={`flex min-h-[44px] touch-manipulation items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5436] ${
                         active
                           ? 'border-[#FF5436] bg-[#FF5436]/[0.1] text-white'
                           : 'border-white/[0.09] bg-[#11131A] text-zinc-300 hover:border-white/25 hover:bg-[#161923] hover:text-white'
@@ -675,7 +654,7 @@ export function QuizWizard({
                       >
                         {active ? <Check className="h-3 w-3 stroke-[3]" /> : idx + 1}
                       </span>
-                    </button>
+                    </motion.button>
                   )
                 })}
               </div>
@@ -698,16 +677,16 @@ export function QuizWizard({
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             >
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                ¿En qué equipo vas a jugar?
+                ¿Qué tan potente es tu equipo?
               </h2>
               <p className="mt-1.5 text-sm text-zinc-400">
-                Priorizamos títulos optimizados para tu dispositivo.
+                Ajustamos las propuestas a lo que tu ordenador mueve con fluidez.
               </p>
 
-              <div className="mt-6 space-y-3">
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 {SPEC_OPTIONS.map((option, idx) => (
                   <StudioOptionTile
                     key={option.id}
@@ -726,14 +705,19 @@ export function QuizWizard({
       </div>
 
       <div className="mt-9 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-6">
-        <button
-          type="button"
-          onClick={handlePrev}
-          className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-zinc-300 transition hover:border-white/25 hover:text-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          {step === 0 ? 'Portada' : 'Anterior'}
-        </button>
+        {step > 0 ? (
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.97 }}
+            onClick={handlePrev}
+            className="inline-flex min-h-[44px] touch-manipulation items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-zinc-300 transition hover:border-white/25 hover:text-white"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Anterior
+          </motion.button>
+        ) : (
+          <div aria-hidden="true" />
+        )}
 
         <div className="flex flex-wrap items-center gap-2.5">
           {!canProceed && (
@@ -745,32 +729,34 @@ export function QuizWizard({
           {isEditingFromResults &&
             canFinishAnytime &&
             step < TOTAL_STEPS - 1 && (
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={submitFinal}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#FF5436] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#ff664b] sm:text-sm"
+                className="inline-flex min-h-[44px] touch-manipulation items-center gap-1.5 rounded-lg bg-[#FF5436] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#ff664b] sm:text-sm"
               >
                 <Sparkles className="h-4 w-4" />
-                Actualizar Top 5
-              </button>
+                Ver resultados
+              </motion.button>
             )}
 
-          <button
+          <motion.button
             type="button"
+            whileTap={canProceed ? { scale: 0.97 } : undefined}
             onClick={handleNext}
             disabled={!canProceed}
-            className={`inline-flex items-center gap-2 rounded-lg px-6 py-2.5 text-xs font-bold transition sm:text-sm ${
+            className={`inline-flex min-h-[44px] touch-manipulation items-center gap-2 rounded-lg px-6 py-2.5 text-xs font-bold transition sm:text-sm ${
               !canProceed
                 ? 'cursor-not-allowed border border-white/[0.06] bg-white/[0.04] text-zinc-600'
                 : step === TOTAL_STEPS - 1
                   ? 'bg-[#FF5436] text-white shadow-[0_8px_24px_rgba(255,84,54,0.28)] hover:bg-[#ff664b]'
-                  : 'bg-white text-[#090A0E] hover:bg-zinc-200'
+                  : 'bg-white text-[#090A0E] shadow-[0_8px_20px_rgba(255,255,255,0.12)] hover:bg-zinc-200'
             }`}
           >
             {step === TOTAL_STEPS - 1 ? (
               <>
                 <Sparkles className="h-4 w-4" />
-                Calcular mi Top 5
+                Ver resultados
               </>
             ) : (
               <>
@@ -778,7 +764,7 @@ export function QuizWizard({
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
-          </button>
+          </motion.button>
         </div>
       </div>
     </section>

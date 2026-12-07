@@ -1,6 +1,5 @@
 import { motion } from 'motion/react'
 import { Bookmark } from 'lucide-react'
-import { GAMES } from '../data/games'
 import { BrandMark } from './BrandMark'
 
 interface HeaderProps {
@@ -20,19 +19,16 @@ export function Header({
         <button
           type="button"
           onClick={onResetHome}
+          title="Volver a la portada"
+          aria-label="What Should I Play Now? — Volver a la portada"
           className="group flex items-center gap-3 rounded-lg text-left transition-opacity duration-200 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF5436]"
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-[#FF5436] transition-transform duration-300 group-hover:scale-105">
             <BrandMark className="h-5 w-5" />
           </div>
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-sm font-bold tracking-tight text-white sm:text-[15px]">
-              What Should I Play Now?
-            </span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 md:inline">
-              · {GAMES.length} Steam
-            </span>
-          </div>
+          <span className="text-sm font-bold tracking-tight text-white sm:text-[15px]">
+            What Should I Play Now?
+          </span>
         </button>
 
         <button
